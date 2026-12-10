@@ -1,6 +1,6 @@
 {
   "name": "thug2-thp8-level-converter",
-  "version": "1.2.15",
+  "version": "1.2.16",
   "private": true,
   "type": "module",
   "description": "THUG2 THP8 Level Converter: Tony Hawk's Project 8 (Xbox 360) levels converted to Tony Hawk's Underground 2's formats.",
@@ -64,8 +64,8 @@
     "test": "node --test \"**/*.test.ts\""
   },
   "dependencies": {
-    "thug2-level-converter-core": "git+https://git@github.com/CanuckAussieKev/thug2-level-converter-core.git#fe55f3f1223025ad3d0c75ef209ed6079168f3ca",
-    "thug2-thaw-level-converter": "git+https://git@github.com/CanuckAussieKev/thug2-thaw-level-converter.git#98e5294e57674f81a39bb31317bcc0d3da959a98"
+    "thug2-level-converter-core": "git+https://git@github.com/CanuckAussieKev/thug2-level-converter-core.git#ada6bb3f17687661b790a9be560eb0bec77f6820",
+    "thug2-thaw-level-converter": "git+https://git@github.com/CanuckAussieKev/thug2-thaw-level-converter.git#fea4c961e4fc8019ab41d98b8a2e0266cfab522f"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15",
