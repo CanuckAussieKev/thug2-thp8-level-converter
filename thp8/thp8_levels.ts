@@ -4255,7 +4255,10 @@ function convertLevel(spec: LevelSpec, ctx: Shared): Record<string, unknown> | n
     // restarts: THP8's network spawns usable in single play too (soloRestarts); against the collision just made -
     // restarts over nothing / a kill zone are no network spawns, kills go to grounded ones (nodes.groundRestarts);
     // network games' needs (nodes.netGameNodes: Player1 restarts as spawns where a zone has none)
-    const [soloText, solo] = soloRestarts(nodeResult.text);
+    // (THUG2 plays the sounds of the terrains a level's LoadTerrain loads: every terrain the collision's faces have is
+    // loaded: nodes.withLoadTerrain, round TERRAINSOUND)
+    const faceTerrains = nodes.terrainNames(nodes.colTerrains(col.col));
+    const [soloText, solo] = soloRestarts(nodes.withLoadTerrain(nodeResult.text, faceTerrains));
     const [groundedText, grounded] = nodes.groundRestarts(soloText, col.col);
     const [text] = nodes.netGameNodes(groundedText, nodeResult.scripts);
     if (solo) report.push(`  ${solo} network restarts also single-player ones`);
