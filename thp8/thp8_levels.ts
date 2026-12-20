@@ -16,6 +16,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as common from "thug2-level-converter-core/level_port/common.ts";
+import { setDropScope } from "thug2-level-converter-core/level_port/drop_audit.ts";
 import * as geometry from "thug2-level-converter-core/level_port/geometry.ts";
 import * as nodes from "thug2-level-converter-core/level_port/nodes.ts";
 import * as overlayBias from "thug2-level-converter-core/level_port/overlay_bias.ts";
@@ -2786,6 +2787,9 @@ export function zoneNodes(
             names,
             provided,
             undrawn,
+            [],
+            "",
+            game.key,
         );
         // (THAW's rail speed-up, RailAccelerate: THP8's uphill rails name it too)
         extraText =
@@ -3845,6 +3849,7 @@ function borderZones(
 
 function convertLevel(spec: LevelSpec, ctx: Shared): Record<string, unknown> | null {
     const { names, report } = ctx;
+    setDropScope(`${game.key}/${spec.level}`); // (the drop audit's level - round THAWDROPS)
     const warnings: string[] = [];
     const parts: ZonePart[] = [];
     for (const zone of spec.zones) {
