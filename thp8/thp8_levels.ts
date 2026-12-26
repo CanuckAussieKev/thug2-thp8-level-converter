@@ -2453,6 +2453,31 @@ export function soloRestarts(text: string): [string, number] {
     return [out, changed];
 }
 
+// (round LEFTOUTNX) THP8's / THPG's tests THUG2 hasn't, answered as the source answers them in the port's state
+// (thaw_scripts Translator.decidedCommands):
+// - GMan_*: THP8's and THPG's own goal manager (the career's goals - their scripts call it beside the older
+//   GoalManager_* of the network games' goals). The port adds none of its goals - GMan_AddGoal / GMan_AddGoals /
+//   GMan_InitializeGoal are not in THUG2 and are left out -, so it is a manager with no goal: none exists, none is
+//   active, initialised or won, none was activated (GetActivatedGoalId / GetCurrentActiveGoalId: false, no goal_id).
+//   As the source's free roaming asks it with no goal running: `if NOT GMan_HasActiveGoals` shows the special gaps'
+//   viewports (Z_Parking_Malfunction_cam01), `if NOT GMan_GoalIsActive goal=m_unlock_funpark` puts a fallen skater
+//   back on the hill (z_cartoon_kill_plane), `if NOT GMan_GoalExists ...` returns (the chalk gaps). Left out, all of
+//   them were decided false: those branches never ran. GMan_GoalIsLocked is not answered: what it says of a goal that
+//   isn't there is unknown (every call of it is behind a GMan_GoalExists).
+// - ve_is_recording: THPG's video editor recording (the port has no video editor: never) - its slow motion on a
+//   breaking board (Z_Slums_Shatter_wood_air) runs as in THPG's play.
+export const DECIDED_TESTS: ReadonlyMap<string, boolean> = new Map([
+    ["GMan_GoalExists", false],
+    ["GMan_GoalIsActive", false],
+    ["GMan_GoalIsInitialized", false],
+    ["GMan_HasActiveGoals", false],
+    ["GMan_HasWonGoal", false],
+    ["GMan_HasWonGoalThisTry", false],
+    ["GMan_GetActivatedGoalId", false],
+    ["GMan_GetCurrentActiveGoalId", false],
+    ["ve_is_recording", false],
+]);
+
 // What bringing a zone's scripts along needs (thaw/thaw_scripts.ts, which reads THP8's scripts too: the
 // same token stream, big-endian inline structures): THUG2's commands and assets.
 export interface ScriptPort {
@@ -2790,6 +2815,9 @@ export function zoneNodes(
             [],
             "",
             game.key,
+            undefined,
+            flags, // (round LEFTOUTNX: GetNodeFlag answered from the flags the zone's nodes are made from)
+            DECIDED_TESTS,
         );
         // (THAW's rail speed-up, RailAccelerate: THP8's uphill rails name it too)
         extraText =
