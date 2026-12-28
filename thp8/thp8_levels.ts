@@ -2857,7 +2857,7 @@ export function zoneNodes(
     }
     // (a node's $global references as plain names - THPG's nodes carry some; NeverScript has no form for them)
     for (const n of converted) n.entries = n.entries.map(([k, v]) => [k, thawScripts.plain(v)]);
-    let text = nodes.nodeArrayNs(`${level}_NodeArray`, converted, names, kills) + extraText;
+    let text = nodes.nodeArrayNs(`${level}_NodeArray`, converted, names, kills, scripts.values()) + extraText;
     [text] = nodes.stripMissingTrickObjects(text, sectors);
     const count = (cls: string): number => converted.filter((n) => nodes.classOf(n, names) === cls).length;
     return {
