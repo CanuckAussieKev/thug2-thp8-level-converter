@@ -2455,23 +2455,22 @@ export function soloRestarts(text: string): [string, number] {
 
 // (round LEFTOUTNX) THP8's / THPG's tests THUG2 hasn't, answered as the source answers them in the port's state
 // (thaw_scripts Translator.decidedCommands):
-// - GMan_*: THP8's and THPG's own goal manager (the career's goals - their scripts call it beside the older
-//   GoalManager_* of the network games' goals). The port adds none of its goals - GMan_AddGoal / GMan_AddGoals /
-//   GMan_InitializeGoal are not in THUG2 and are left out -, so it is a manager with no goal: none exists, none is
-//   active, initialised or won, none was activated (GetActivatedGoalId / GetCurrentActiveGoalId: false, no goal_id).
-//   As the source's free roaming asks it with no goal running: `if NOT GMan_HasActiveGoals` shows the special gaps'
-//   viewports (Z_Parking_Malfunction_cam01), `if NOT GMan_GoalIsActive goal=m_unlock_funpark` puts a fallen skater
-//   back on the hill (z_cartoon_kill_plane), `if NOT GMan_GoalExists ...` returns (the chalk gaps). Left out, all of
-//   them were decided false: those branches never ran. GMan_GoalIsLocked is not answered: what it says of a goal that
-//   isn't there is unknown (every call of it is behind a GMan_GoalExists).
+// - GMan_* of the whole manager: THP8's and THPG's own goal manager (the career's goals - their scripts call it beside
+//   the older GoalManager_* of the network games' goals). The port adds none of its goals - GMan_AddGoal /
+//   GMan_AddGoals / GMan_InitializeGoal are not in THUG2 and are left out -, so it is a manager with no goal: none is
+//   active, none was activated (GetActivatedGoalId / GetCurrentActiveGoalId: false, no goal_id), none won on this
+//   try. As the source's free roaming asks it with no goal running: `if NOT GMan_HasActiveGoals` shows the special
+//   gaps' viewports (Z_Parking_Malfunction_cam01). Not THUG2's goal manager's answers: it holds the network games'
+//   goals, which the source kept in its other manager (GoalManager_*), so its "any goal active" isn't GMan's.
+//   (Round PORTGAP 4: the questions about one goal, `goal=<id>` - GMan_GoalExists, GMan_GoalIsActive,
+//   GMan_GoalIsInitialized, GMan_HasWonGoal, GMan_GoalIsFinishedDeactivating / Uninitializing - are the engine's,
+//   answered by THUG2's goal manager for the id: core ENGINE_CFUNC_NAMES, src/game/skate/ported_level_queries.h.)
+//   GMan_GoalIsLocked is not answered: what it says of a goal that isn't there is unknown (every call of it is behind a
+//   GMan_GoalExists).
 // - ve_is_recording: THPG's video editor recording (the port has no video editor: never) - its slow motion on a
 //   breaking board (Z_Slums_Shatter_wood_air) runs as in THPG's play.
 export const DECIDED_TESTS: ReadonlyMap<string, boolean> = new Map([
-    ["GMan_GoalExists", false],
-    ["GMan_GoalIsActive", false],
-    ["GMan_GoalIsInitialized", false],
     ["GMan_HasActiveGoals", false],
-    ["GMan_HasWonGoal", false],
     ["GMan_HasWonGoalThisTry", false],
     ["GMan_GetActivatedGoalId", false],
     ["GMan_GetCurrentActiveGoalId", false],
@@ -4457,6 +4456,8 @@ export function cmdConvert(args: Args): number {
         // (the report as it goes: the whole town takes minutes)
         print(report.splice(0).join("\n"));
     }
+    // (round PORTGAP 4: the game's state its levels' scripts read and change, once for them all - core takeStateGlobals)
+    portedLevels.addStateGlobals(manifest, scriptPort.takeStateGlobals());
     portedLevels.writeManifest(path.join(out, portedLevels.MANIFEST), manifest);
     if (pruned.length) print(`removed (no longer made): ${pruned.join(", ")}`);
     print(`wrote ${out} (${manifest.levels.length} levels)`);
