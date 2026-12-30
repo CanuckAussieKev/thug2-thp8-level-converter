@@ -2464,7 +2464,8 @@ export function soloRestarts(text: string): [string, number] {
 //   goals, which the source kept in its other manager (GoalManager_*), so its "any goal active" isn't GMan's.
 //   (Round PORTGAP 4: the questions about one goal, `goal=<id>` - GMan_GoalExists, GMan_GoalIsActive,
 //   GMan_GoalIsInitialized, GMan_HasWonGoal, GMan_GoalIsFinishedDeactivating / Uninitializing - are the engine's,
-//   answered by THUG2's goal manager for the id: core ENGINE_CFUNC_NAMES, src/game/skate/ported_level_queries.h.)
+//   answered by THUG2's goal manager for the id: core ENGINE_CFUNC_NAMES, src/game/skate/ported_level_queries.h. A goal
+//   no script of the port adds is answered in the port as one that isn't there: thaw_scripts goalQueryAnswer.)
 //   GMan_GoalIsLocked is not answered: what it says of a goal that isn't there is unknown (every call of it is behind a
 //   GMan_GoalExists).
 // - ve_is_recording: THPG's video editor recording (the port has no video editor: never) - its slow motion on a
