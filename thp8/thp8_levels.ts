@@ -2485,15 +2485,42 @@ export interface ScriptPort {
     assets: pedsCars.Thug2Assets | null;
     particles: Map<string, string>;
     text: ReadonlyMap<number, string>; // englishText
+    // (round PORTGAP) the game's script files (PAK\qb.pak.xen): what a level's scripts call of them is brought along
+    globals: thawScripts.ThawSource[];
 }
 
 export function makeScriptPort(thug2: string, compressed: string, names: Map<number, string>): ScriptPort {
+    const text = englishText(compressed, names);
+    const globals = gameScriptSources(compressed, names, text);
+    // (round PORTGAP: every script the game's files define - script_port knowGameScripts, as THAW's)
+    scriptPort.knowGameScripts(globals.flatMap((s) => [...s.scripts.keys()]));
     return {
         thug2: new scriptPort.Thug2(thug2),
         assets: new pedsCars.Thug2Assets(thug2),
         particles: thawScripts.particleTextures(thug2),
-        text: englishText(compressed, names),
+        text,
+        globals,
     };
+}
+
+// (round PORTGAP) The game's own script files - every .qb of PAK\qb.pak.xen - as the translator's sources (scriptSource),
+// each labelled by its path: a level's scripts call the game's (THP8's GMan_* goal helpers, its skater and camera
+// scripts...), which are brought along as THAW's are (thaw_scripts portScripts: every source given may be brought from).
+// Before, only the level's own files were read: a call of the game's script was "not in THUG2" and left out.
+export function gameScriptSources(
+    compressed: string,
+    names: Map<number, string>,
+    text: ReadonlyMap<number, string>,
+): thawScripts.ThawSource[] {
+    const pak = thp8.openPak(findCaseless(compressed, "PAK", "qb.pak.xen")!);
+    const out: thawScripts.ThawSource[] = [];
+    for (const e of pak.entries) {
+        if (e.extension !== ".qb") continue;
+        const q = new thaw.QbItems(thp8.entryData(pak, e), "qb.pak", names, ">");
+        const label = (e.path ?? names.get(e.full) ?? `qb.pak:${e.full.toString(16)}`).toLowerCase();
+        out.push(scriptSource(q, names, text, label === thawScripts.LEVEL ? `${label}.qb` : label));
+    }
+    return out;
 }
 
 // THP8's English text: qb.pak's globals whose value is a (wide) string - the gaps' names (`str_z_cretepark_scripts_2 =
@@ -2519,8 +2546,9 @@ export function scriptSource(
     q: thaw.QbItems,
     names: Map<number, string>,
     text: ReadonlyMap<number, string>,
+    label: string = thawScripts.LEVEL,
 ): thawScripts.ThawSource {
-    const source = new thawScripts.ThawSource(q, thawScripts.LEVEL, names);
+    const source = new thawScripts.ThawSource(q, label, names);
     for (const [name, toks] of source.scripts) source.scripts.set(name, flattenArgs(toks));
     for (const toks of source.scripts.values()) {
         toks.forEach((t, k) => {
@@ -2790,7 +2818,8 @@ export function zoneNodes(
     const emptied: string[] = [];
     let unrun = 0;
     if (made !== null && port !== null) {
-        const sources = [...scriptQbs, ...moreQbs].map((x) => scriptSource(x, names, port.text));
+        // (round PORTGAP: the game's script files first - the level's win where both define a name)
+        const sources = [...port.globals, ...[...scriptQbs, ...moreQbs].map((x) => scriptSource(x, names, port.text))];
         const provided = new Set([
             ...kills.keys(),
             ...[thawScripts.PED_WALK, thawScripts.PED_STAND, thawScripts.CAR_DRIVE, thawScripts.RAIL_ACCELERATE].map(
